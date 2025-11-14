@@ -1,14 +1,29 @@
 from pathlib import Path
 from pprint import pprint
 
+
 from loguru import logger as log
+
 
 from .contest import solve
 from .utils import infer_current_level, infer_quests_for_level
 
 
+# parse
+# 3
+# 5 5
+# 5 4 4 4 5
+# 5 4 3 2 3 4 5
+
+
 def load(lines: list[str]) -> dict:
-    return dict(lines=lines)
+    seqs = []
+    num_seq = int(lines[0])
+    for i in range(1, num_seq + 1):
+        seq = list(map(int, lines[i].split()))
+        seqs.append(seq)
+
+    return dict(seqs=seqs)
 
 
 if __name__ == "__main__":
@@ -27,7 +42,7 @@ if __name__ == "__main__":
 
         with open(input_file, "r") as fi:
             data = load(fi.read().splitlines())
-            pprint(data)
+            # pprint(data)
 
             print("=== Input {}".format(quest))
             print("======================")

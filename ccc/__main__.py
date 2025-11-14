@@ -1,13 +1,10 @@
 from pathlib import Path
 from pprint import pprint
 
-
 from loguru import logger as log
-
 
 from .contest import solve
 from .utils import infer_current_level, infer_quests_for_level
-
 
 # parse
 # 3

@@ -7,16 +7,25 @@ def solve(data: dict) -> str:
 
     totals = []
     for case in cases:
-        pos, time = case
-        paceseq = generate_pace_sequence(0, pos)
-        totals.append(f"{' '.join(map(str, paceseq))}")
+        (x, y), time = case
+        paceseq_x = generate_pace_sequence(0, x)
+        paceseq_y = generate_pace_sequence(0, y)
+
+        time_x = compute_total_time(paceseq_x)
+        time_y = compute_total_time(paceseq_y)
+        assert time_x <= time
+        assert time_y <= time, f"{case}"
+
+        totals.append(f"{' '.join(map(str, paceseq_x))}")
+        totals.append(f"{' '.join(map(str, paceseq_y))}\n")
 
     result = "\n".join(map(str, totals))
     return result
 
 
 def generate_pace_sequence(startpos: int, endpos: int) -> list[int]:
-    assert startpos != endpos
+    if startpos == endpos:
+        return [0, 0]
 
     # compute reverse sequence and invert paces
     if endpos < startpos:
@@ -40,6 +49,10 @@ def generate_pace_sequence(startpos: int, endpos: int) -> list[int]:
     # maximum 'sequence length' to maintain maximum pace
     # (three elements: accelerate, maintain, decelerate)
     len_flow = dist // 3
+
+    # special case for distance 9 to optimize pace changes
+    if dist == 9:
+        len_flow = 1
 
     # remaining 'sequence length' for ramping up and down
     len_ramps = dist - len_flow

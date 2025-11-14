@@ -8,16 +8,18 @@ from .utils import infer_current_level, infer_quests_for_level
 
 # parse
 # 3
-# 2 25
-# 5 39
-# -7 46
+# 3,-3 16
+# 7,5 28
+# -4,-9 31
 
 
 def load(lines: list[str]) -> dict:
     cases = []
     num_cases = int(lines[0])
     for i in range(1, num_cases + 1):
-        pos, time = map(int, lines[i].split())
+        pos_str, time_str = lines[i].split()
+        pos = tuple(map(int, pos_str.split(",")))
+        time = int(time_str)
         cases.append((pos, time))
 
     return dict(cases=cases)
@@ -39,7 +41,7 @@ if __name__ == "__main__":
 
         with open(input_file, "r") as fi:
             data = load(fi.read().splitlines())
-            # pprint(data)
+            pprint(data)
 
             print("=== Input {}".format(quest))
             print("======================")

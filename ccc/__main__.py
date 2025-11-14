@@ -8,19 +8,19 @@ from .utils import infer_current_level, infer_quests_for_level
 
 # parse
 # 3
-# 5 5
-# 5 4 4 4 5
-# 5 4 3 2 3 4 5
+# 2 25
+# 5 39
+# -7 46
 
 
 def load(lines: list[str]) -> dict:
-    seqs = []
-    num_seq = int(lines[0])
-    for i in range(1, num_seq + 1):
-        seq = list(map(int, lines[i].split()))
-        seqs.append(seq)
+    cases = []
+    num_cases = int(lines[0])
+    for i in range(1, num_cases + 1):
+        pos, time = map(int, lines[i].split())
+        cases.append((pos, time))
 
-    return dict(seqs=seqs)
+    return dict(cases=cases)
 
 
 if __name__ == "__main__":

@@ -7,9 +7,9 @@ def solve(data: dict) -> str:
 
     totals = []
     for case in cases:
-        (x, y), time = case
-        paceseq_x = generate_pace_sequence(0, x)
-        paceseq_y = generate_pace_sequence(0, y)
+        (x, y), astro, time = case
+        paceseq_x = generate_sequence_from_idle(0, x)
+        paceseq_y = generate_sequence_from_idle(0, y)
 
         time_x = compute_total_time(paceseq_x)
         time_y = compute_total_time(paceseq_y)
@@ -23,74 +23,48 @@ def solve(data: dict) -> str:
     return result
 
 
-def generate_pace_sequence(startpos: int, endpos: int) -> list[int]:
-    if startpos == endpos:
-        return [0, 0]
+def generate_sequence_from_idle(distance: int) -> list[int]:
+    seq = generate_sequence(distance)
+    seq = [0] + seq + [0]
+    return seq
 
-    # compute reverse sequence and invert paces
-    if endpos < startpos:
-        seq = generate_pace_sequence(endpos, startpos)
+
+def generate_sequence(
+    distance: int,
+    startpace: int = MIN_PACE,
+    ramp_down: bool = True,
+) -> list[int]:
+    assert startpace > 0
+    if distance == 0:
+        return []
+
+    if distance < 0:
+        seq = generate_sequence(-distance, startpace, ramp_down)
         return [-p for p in seq]
 
+    if distance == 1:
+        return [startpace]
+
     paceseq = []
-    dist = endpos - startpos
+    budget = distance
+    current_pace = startpace
 
-    # handle small distances directly
-    if dist == 1:
-        return [0, MIN_PACE, 0]
+    # ramp up
+    while budget > (MIN_PACE - current_pace + 1) and current_pace > MAX_PACE:
+        paceseq.append(current_pace)
+        current_pace -= 1
+        budget -= 1
 
-    # we need to get from pos to endpos
-    # but we can only switch pace gradually
-    # so, 0 -> 5 -> 4 -> 3 -> 2 -> 1 (and back)
-    # and we must end at the target location exactly!
-    # (we need to plan ahead to also decelerate to 0 at the end)
-    # we always start and end with 0 pace
+    flow_budget = budget - (MIN_PACE - current_pace)
+    if flow_budget > 0:
+        paceseq.extend([current_pace] * flow_budget)
 
-    # maximum 'sequence length' to maintain maximum pace
-    # (three elements: accelerate, maintain, decelerate)
-    len_flow = dist // 3
+    # ramp down
+    while current_pace < MIN_PACE:
+        current_pace += 1
+        paceseq.append(current_pace)
 
-    # special case for distance 9 to optimize pace changes
-    if dist == 9:
-        len_flow = 1
-
-    # remaining 'sequence length' for ramping up and down
-    len_ramps = dist - len_flow
-    if len_ramps % 2 != 0:
-        # correct to have even ramp lengths
-        len_ramps += 1
-        len_flow -= 1
-
-    # cut-off ramp if too long
-    if len_ramps // 2 > MIN_PACE:
-        len_ramps = MIN_PACE * 2
-        len_flow = dist - len_ramps
-
-    # sequence lengths
-    a, b, c = len_ramps // 2, len_flow, len_ramps // 2
-
-    assert 1 <= a <= MIN_PACE
-    assert 0 <= b
-    assert 1 <= c <= MIN_PACE
-
-    # stand still, then ramp up
-    paceseq.append(0)
-    for i in range(a):
-        pace = MIN_PACE - i
-        paceseq.append(pace)
-
-    # maintain pace
-    paceseq.extend([max(MIN_PACE - a, MAX_PACE)] * b)
-
-    # ramp down, then stand still
-    for i in range(c - 1, -1, -1):
-        pace = MIN_PACE - i
-        paceseq.append(pace)
-    paceseq.append(0)
-
-    assert len(paceseq) == a + b + c + 2
-    assert len(paceseq) == dist + 2
-
+    # assert len(paceseq) == distance
     return paceseq
 
 

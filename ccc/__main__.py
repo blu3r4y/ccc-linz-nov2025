@@ -6,21 +6,19 @@ from loguru import logger as log
 from .contest import solve
 from .utils import infer_current_level, infer_quests_for_level
 
-# parse
-# 3
-# 3,-3 16
-# 7,5 28
-# -4,-9 31
-
 
 def load(lines: list[str]) -> dict:
     cases = []
     num_cases = int(lines[0])
-    for i in range(1, num_cases + 1):
+    for i in range(1, (num_cases * 2) + 1, 2):
         pos_str, time_str = lines[i].split()
+        astro_str = lines[i + 1]
+
         pos = tuple(map(int, pos_str.split(",")))
+        astro = tuple(map(int, astro_str.split(",")))
         time = int(time_str)
-        cases.append((pos, time))
+
+        cases.append((pos, astro, time))
 
     return dict(cases=cases)
 
